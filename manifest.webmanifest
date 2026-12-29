@@ -1,0 +1,9 @@
+{
+  "name": "SEVEX6 Advanced Save Studio",
+  "short_name": "SEVEX6",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d11",
+  "theme_color": "#0b0d11",
+  "lang": "it"
+}
