@@ -7,11 +7,11 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 
 ## Why SEVEX6 exists
 
-SEVEX6 was started to make save management and editing more approachable on mobile, while keeping the depth of a dedicated save-editing workspace. The goal is to bring the workflows people rely on in Save Garage into an independent SEVEX-branded experience that can grow across web and iOS, with a clear focus on portability, transparency and careful validation.
+SEVEX6 was created as a mobile-first project, designed to be used on a smartphone — especially iPhone — rather than as a PC application. Its purpose is to bring the save-management and editing workflows of Save Garage into an independent SEVEX-branded experience that is practical to use directly from a phone, with a clear focus on accessibility, transparency and careful validation.
 
 The project is being developed in stages rather than presenting unfinished features as working tools. Reading a file, recognising a container or displaying an editor is not the same as safely changing a real game save. For that reason, platform support and write operations are only to be described as supported after the complete import, edit, export and verification path has been implemented and tested with suitable user-owned backups. Xbox is the first integration target.
 
-SEVEX6 is not intended to bypass console security, obtain account credentials or imply endorsement by a game publisher or platform holder. It is an independent project built to give users a clearer, more accessible workspace for managing their own save files.
+SEVEX6 is not intended to bypass console security, obtain account credentials or imply endorsement by a game publisher or platform holder. It is an independent mobile app project built to give users a clearer, more accessible workspace for managing their own save files directly from a phone. A desktop/PC application is not the project's target.
 
 ## Credits and acknowledgements
 
@@ -75,8 +75,8 @@ Current SEVEX6 vehicle controls remain a local visual preview; they do not modif
 
 SEVEX6 now has two client targets in the same repository:
 
-- **Web PWA:** the root project remains installable from Safari and deploys independently as the website.
-- **Native iOS companion:** `native/` contains an Expo iOS shell that opens the same SEVEX6 web client, applies safe-area handling and restricts in-app navigation to the SEVEX6 origin.
+- **iPhone web app:** the mobile web version can be added to the iPhone Home Screen from Safari.
+- **Native iOS app:** `native/` contains the initial Expo iOS shell for the dedicated iPhone app.
 
 The native shell is a first integration milestone, not a finished native editor. It does not yet embed the Save Garage Python engine or perform platform save writes. The 3D vehicle viewer and the full Save Garage modification tables still need to be ported with their dependencies and asset manifests; the save engine needs platform-specific adapters and validation against user-provided backups. Do not treat the iOS shell as an App Store-ready binary.
 
