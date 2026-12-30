@@ -1,6 +1,6 @@
 # SEVEX6 — Advanced Save Studio
 
-Build 0.8 · iPhone-first PWA, integrating the Save Garage GPL-3.0 codebase in staged modules.
+Build 0.9 · iPhone-first PWA, integrating the Save Garage GPL-3.0 codebase in staged modules.
 
 ## Project direction
 SEVEX6 is an independent, modular save-analysis workspace. Game-specific compatibility profiles are developed separately and remain marked as unverified until their file formats and workflows have been tested.
@@ -8,7 +8,7 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 ## Included
 - Mobile-first dashboard and module navigation.
 - Garage, Character, Weapons, Money, World and Progress editor interface shells.
-- Vehicle Manager with a 334-model catalogue adapted from Save Garage research data, search/category filters, local garage draft, add/remove and JSON export. The draft is not written into a game save.
+- Vehicle Manager with a 334-model catalogue adapted from Save Garage research data, search/category filters, local garage draft, add/remove and JSON export. The draft is not written into a game save.\n- Interactive WebGL/Three.js GLB viewer in Garage: imports a user-provided GLB, orbit/zoom on touch or pointer, detects mesh nodes, toggles mesh visibility and applies a preview tint. Includes the upstream Three.js, GLTFLoader, OrbitControls and meshoptimizer reference decoder with their MIT notices.
 - Local vehicle customization preview with primary/secondary paint colors, finish presets, body-part and upgrade selections; these are design-only controls and do not write to save files.
 - SEVEX6 Intelligence local rule-based story guide prototype: goal selection, mission/checkpoint selection, quick choice questionnaire, source-linked consequence cards and explicit confidence/provenance labels. No external AI API or paid inference service is required for this first version.
 - Community reports can be stored as unverified and are not presented as confirmed walkthrough facts.
@@ -25,7 +25,7 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 - Node.js regression tests for the standalone ASAV validator.
 
 ## Current limitations
-This is still a prototype. The Intelligence guide is an early prototype with only a small seeded example, not a complete walkthrough or autonomous AI. The mission database must be expanded and corroborated before broad recommendations can be trusted. Screenshot understanding and generative AI are not active. It does not decrypt, parse or edit the encrypted save body, verify the keyed integrity trailer, re-encrypt saves, access cloud-save services or synchronize with a console. An ASAV header passing the available structural checks does not prove that the encrypted payload is authentic or loadable by a console. The editor modules are interface shells until a documented and verified save format and safe read/write workflow are available.
+This is still a prototype. The Intelligence guide is an early prototype with only a small seeded example, not a complete walkthrough or autonomous AI. The mission database must be expanded and corroborated before broad recommendations can be trusted. Screenshot understanding and generative AI are not active. It does not decrypt, parse or edit the encrypted save body, verify the keyed integrity trailer, re-encrypt saves, access cloud-save services or synchronize with a console. An ASAV header passing the available structural checks does not prove that the encrypted payload is authentic or loadable by a console. The game-specific vehicle part catalogue and save writer are not connected to the GLB viewer yet. The viewer can inspect a user-provided GLB, but the upstream Save Garage repository does not include the exported game vehicle GLB asset bundle/manifest; those assets must be supplied through a compatible Save Garage asset export before game-specific parts can be previewed.
 
 All inspection takes place locally in the browser. The app does not ask for account credentials, passwords or authentication tokens.
 
