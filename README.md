@@ -24,7 +24,8 @@ The Save Garage source is distributed under GPL-3.0 with additional terms record
 ## Included
 - Mobile-first dashboard and module navigation.
 - Garage, Character, Weapons, Money, World and Progress editor interface shells.
-- Vehicle Manager with a 334-model catalogue adapted from Save Garage research data, search/category filters, local garage draft, add/remove and JSON export. The draft is not written into a game save.\n- Interactive WebGL/Three.js GLB viewer in Garage: imports a user-provided GLB, orbit/zoom on touch or pointer, detects mesh nodes, toggles mesh visibility and applies a preview tint. Includes the upstream Three.js, GLTFLoader, OrbitControls and meshoptimizer reference decoder with their MIT notices.
+- Vehicle Manager with a 334-model catalogue adapted from Save Garage research data, search/category filters, local garage draft, add/remove and JSON export. The draft is not written into a game save.
+- Interactive WebGL/Three.js GLB viewer in Garage: imports a user-provided GLB, orbit/zoom on touch or pointer, detects mesh nodes, toggles mesh visibility and applies a preview tint. Includes the upstream Three.js, GLTFLoader, OrbitControls and meshoptimizer reference decoder with their MIT notices.
 - Local vehicle customization preview with primary/secondary paint colors, finish presets, body-part and upgrade selections; these are design-only controls and do not write to save files.
 - SEVEX6 Intelligence local rule-based story guide prototype: goal selection, mission/checkpoint selection, quick choice questionnaire, source-linked consequence cards and explicit confidence/provenance labels. No external AI API or paid inference service is required for this first version.
 - Community reports can be stored as unverified and are not presented as confirmed walkthrough facts.
