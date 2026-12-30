@@ -109,17 +109,25 @@ async def upload_input(job_id: str, request: Request):
     meta = read_meta(path)
     if meta["status"] != "awaiting_upload":
         raise HTTPException(409, "Il file di input è già stato caricato o il job è avanzato")
-    body = await request.body()
-    if not body:
-        raise HTTPException(400, "File vuoto")
-    if len(body) > MAX_BYTES:
-        raise HTTPException(413, "File oltre il limite consentito")
-    digest = hashlib.sha256(body).hexdigest()
     target = path / "input.save"
-    target.write_bytes(body)
-    meta.update({"status": "queued", "input_sha256": digest, "input_bytes": len(body)})
+    digest = hashlib.sha256()
+    total = 0
+    with target.open("wb") as stream:
+        async for chunk in request.stream():
+            total += len(chunk)
+            if total > MAX_BYTES:
+                stream.close()
+                target.unlink(missing_ok=True)
+                raise HTTPException(413, "File oltre il limite consentito")
+            digest.update(chunk)
+            stream.write(chunk)
+    if total == 0:
+        target.unlink(missing_ok=True)
+        raise HTTPException(400, "File vuoto")
+    digest_hex = digest.hexdigest()
+    meta.update({"status": "queued", "input_sha256": digest_hex, "input_bytes": total})
     write_meta(path, meta)
-    return {"id": job_id, "status": meta["status"], "sha256": digest, "bytes": len(body)}
+    return {"id": job_id, "status": meta["status"], "sha256": digest_hex, "bytes": total}
 
 
 @app.get("/v1/jobs/{job_id}")
@@ -168,16 +176,25 @@ async def worker_output(job_id: str, request: Request):
     meta = read_meta(path)
     if meta["status"] != "processing" or meta.get("lease_until", 0) < now():
         raise HTTPException(409, "Lease worker non valida o scaduta")
-    body = await request.body()
-    if not body:
+    target = path / "output.save"
+    digest = hashlib.sha256()
+    total = 0
+    with target.open("wb") as stream:
+        async for chunk in request.stream():
+            total += len(chunk)
+            if total > MAX_BYTES:
+                stream.close()
+                target.unlink(missing_ok=True)
+                raise HTTPException(413, "Output oltre il limite consentito")
+            digest.update(chunk)
+            stream.write(chunk)
+    if total == 0:
+        target.unlink(missing_ok=True)
         raise HTTPException(400, "Output vuoto")
-    if len(body) > MAX_BYTES:
-        raise HTTPException(413, "Output oltre il limite consentito")
-    digest = hashlib.sha256(body).hexdigest()
-    (path / "output.save").write_bytes(body)
-    meta.update({"status": "ready_for_review", "output_sha256": digest, "output_bytes": len(body), "lease_until": 0})
+    digest_hex = digest.hexdigest()
+    meta.update({"status": "ready_for_review", "output_sha256": digest_hex, "output_bytes": total, "lease_until": 0})
     write_meta(path, meta)
-    return {"id": job_id, "status": meta["status"], "sha256": digest, "bytes": len(body), "cloud_transfer": "not_configured"}
+    return {"id": job_id, "status": meta["status"], "sha256": digest_hex, "bytes": total, "cloud_transfer": "not_configured"}
 
 
 @app.get("/v1/jobs/{job_id}/output")
