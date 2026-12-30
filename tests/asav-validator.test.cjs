@@ -83,3 +83,14 @@ test("does not mistake an unknown ASAV version for a supported platform", () => 
   assert.equal(report.valid, false);
   assert.equal(report.checks.find(x => x.code === "version").status, "fail");
 });
+
+
+test("limits the deep container profile to story-save records", () => {
+  const report = inspectAsav(buildStorySave({ kind: 2, flags: 0, mode: 1 }), HEADER_SIZE + 48);
+  assert.equal(report.recognized, true);
+  assert.equal(report.valid, true);
+  assert.equal(report.encryptedPayload, false);
+  assert.equal(report.integrityTrailerDeclared, false);
+  assert.equal(report.checks.find(x => x.code === "story_container_validation").status, "warning");
+  assert.equal(report.checks.some(x => x.code === "logical_end_alignment"), false);
+});
