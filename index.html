@@ -198,7 +198,7 @@ try{const hash=await digest(f);const head=await headerPreview(f);out.textContent
 catch(e){out.textContent='Analisi non riuscita in questo browser.'}
 }
 function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.id===id));window.scrollTo(0,0)}
-let currentFile=null; let latestDecodedJsav=null;
+let currentFile=null; let latestDecodedJsav=null; let currentAsavBytes=null; let currentAsavWrapped=false;
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function u32(d,o){return new DataView(d).getUint32(o,true)}
 function asavHeaderChecksum(bytes){let x=0x4bf672ed;for(let i=0;i<0x170;i++){const n=(i>=0x160&&i<0x164)?0:(bytes[i]>127?bytes[i]-256:bytes[i]);x=(x+n)>>>0;x=(x+(x<<10))>>>0;x^=x>>>6}x=(x+(x<<3))>>>0;x^=x>>>11;x=(x+(x<<15))>>>0;return x>>>0}
@@ -210,21 +210,30 @@ async function inspectAsav(file){
 const out=document.getElementById('asavResult');
 const exportButton=document.getElementById('asavReport');
 latestAsavReport=null;
+currentAsavBytes=null;
+currentAsavWrapped=false;
 exportButton.disabled=true;
 out.textContent='Analisi dell’header in corso…';
 try{
 const head=new Uint8Array(await file.slice(0,0x170).arrayBuffer());
-const report=window.SEVEXASAV.inspectAsav(head,file.size);
+let sourceSize=file.size;
+let report=window.SEVEXASAV.inspectAsav(head,sourceSize);
+if(!report.recognized&&file.size<=window.SEVEXASAVCodec.MAX_FILE+1024*1024){
+const all=new Uint8Array(await file.arrayBuffer());
+const inner=window.SEVEXASAVCodec.unwrapSlayer(all);
+if(inner){currentAsavBytes=inner;currentAsavWrapped=true;sourceSize=inner.length;report=window.SEVEXASAV.inspectAsav(inner.slice(0,0x170),inner.length);}
+}
 if(!report.recognized){
 const probe=new Uint8Array(await file.slice(0,16).arrayBuffer());
 const pfs=probe.length>=12&&probe[8]===0x0b&&probe[9]===0x2a&&probe[10]===0x33&&probe[11]===0x01&&file.size%(64*1024)===0;
 if(pfs){
-out.innerHTML='<b>Possibile immagine PFS PS5 cifrata</b><br>Magic PFS rilevato all’offset 0x08; dimensione multipla di 64 KiB.<br>Il contenuto interno non è stato decifrato né modificato.';
+out.innerHTML='<b>Possibile immagine PFS PS5 cifrata</b><br>Magic PFS rilevato all’offset 0x08; il contenuto interno non viene decifrato in questa versione.';
 }else{
-out.textContent='Nessun header ASAV o PFS PS5 riconosciuto. Il file può essere un archivio, un contenitore differente o un formato non ancora supportato.';
+out.textContent='Nessun ASAV, contenitore SLAYER o PFS PS5 riconosciuto. Il file può essere un archivio o un formato non supportato.';
 }
 return;
 }
+if(!currentAsavBytes&&file.size<=window.SEVEXASAVCodec.MAX_FILE)currentAsavBytes=new Uint8Array(await file.arrayBuffer());
 latestAsavReport=report;
 exportButton.disabled=false;
 const h=report.header;
@@ -238,7 +247,7 @@ return '<div style="display:flex;gap:8px;align-items:flex-start;margin:5px 0"><b
 }).join('');
 const platform=h.version===1?'PS5':h.version===2?'Xbox Series':'non riconosciuta';
 const kind=h.kind===1?'Story save':h.kind===2?'Settings':h.kind===3?'Player data':'Tipo '+h.kind;
-out.innerHTML='<b>Contenitore ASAV riconosciuto</b><br>'+
+out.innerHTML='<b>Contenitore ASAV riconosciuto</b>'+(currentAsavWrapped?' · estratto da archivio SLAYER':'')+'<br>'+
 'Piattaforma dichiarata: '+platform+' · Tipo: '+kind+'<br>'+
 'Titolo: '+escapeHTML(h.title||'non indicato')+'<br>'+
 'Slot: '+escapeHTML(h.slot||'non indicato')+' · Indice: '+h.slotIndex+'<br>'+
@@ -268,13 +277,13 @@ a.download="sevex6-asav-report.json";
 a.click();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-async function decodeCurrentAsav(){const status=document.getElementById('asavDecodeStatus'),button=document.getElementById('asavDecode'),keyFile=document.getElementById('asavKeyFile').files[0];latestDecodedJsav=null;document.getElementById('asavDownloadJsav').disabled=true;if(!currentFile){status.textContent='Seleziona prima un file ASAV nel pannello File da analizzare.';return}if(!keyFile){status.textContent='Seleziona il file chiavi fornito da te.';return}button.disabled=true;status.textContent='Verifica del file chiavi e decodifica locale in corso…';try{const keys=await window.SEVEXASAVCodec.parseKeys(await keyFile.text());const raw=new Uint8Array(await currentFile.arrayBuffer());const result=await window.SEVEXASAVCodec.decode(raw,keys);latestDecodedJsav=result.jsav;const h=result.header;status.textContent='Decodifica completata e verificata: '+h.title+' · '+h.slot+' · '+(h.version===2?'Xbox':'PS5')+' · '+result.counts.codeBlocks+' blocchi Code / '+result.counts.scriptBlocks+' Script. Il JSAV è in memoria e non è stato modificato il file originale.';document.getElementById('asavDownloadJsav').disabled=false;}catch(error){status.textContent='Decodifica non riuscita: '+String(error&&error.message||error)+'. Nessun file è stato modificato.';}finally{button.disabled=false;}}
+async function decodeCurrentAsav(){const status=document.getElementById('asavDecodeStatus'),button=document.getElementById('asavDecode'),keyFile=document.getElementById('asavKeyFile').files[0];latestDecodedJsav=null;document.getElementById('asavDownloadJsav').disabled=true;if(!currentFile){status.textContent='Seleziona prima un file ASAV nel pannello File da analizzare.';return}if(!keyFile){status.textContent='Seleziona il file chiavi fornito da te.';return}button.disabled=true;status.textContent='Verifica del file chiavi e decodifica locale in corso…';try{const keys=await window.SEVEXASAVCodec.parseKeys(await keyFile.text());const raw=currentAsavBytes||new Uint8Array(await currentFile.arrayBuffer());const result=await window.SEVEXASAVCodec.decode(raw,keys);latestDecodedJsav=result.jsav;const h=result.header;status.textContent='Decodifica completata e verificata: '+h.title+' · '+h.slot+' · '+(h.version===2?'Xbox':'PS5')+' · '+result.counts.codeBlocks+' blocchi Code / '+result.counts.scriptBlocks+' Script. Il JSAV è in memoria e non è stato modificato il file originale.';document.getElementById('asavDownloadJsav').disabled=false;}catch(error){status.textContent='Decodifica non riuscita: '+String(error&&error.message||error)+'. Nessun file è stato modificato.';}finally{button.disabled=false;}}
 function downloadDecodedJsav(){if(!latestDecodedJsav)return;const blob=new Blob([latestDecodedJsav],{type:'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sevex6-'+(currentFile?.name||'save').replace(/[^a-z0-9._-]/gi,'_')+'.jsav';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 document.getElementById('asavDecode').addEventListener('click',decodeCurrentAsav);document.getElementById('asavDownloadJsav').addEventListener('click',downloadDecodedJsav);
 async function digest(file){const b=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function headerPreview(file){const b=await file.slice(0,16).arrayBuffer();return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase()||'vuoto'}
 function human(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB'}
-document.getElementById('savefile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;currentFile=f;latestDecodedJsav=null;document.getElementById('asavDecodeStatus').textContent='File selezionato. Seleziona un file chiavi e avvia la decodifica.';document.getElementById('asavDecode').disabled=false;document.getElementById('asavDownloadJsav').disabled=true;inspectAsav(f);document.getElementById('fsize').textContent=human(f.size);document.getElementById('analysis').textContent='Analisi in corso…';document.getElementById('hash').textContent='Calcolo…';try{let h=await digest(f);document.getElementById('hash').textContent=h;document.getElementById('analysis').textContent=`File: ${f.name} · Tipo dichiarato: ${f.type||'non specificato'} · Header: ${await headerPreview(f)} · Analisi locale completata.`;document.getElementById('backup').disabled=false}catch(err){document.getElementById('analysis').textContent='Impossibile calcolare l’hash in questo browser.'}});
+document.getElementById('savefile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;currentFile=f;latestDecodedJsav=null;currentAsavBytes=null;currentAsavWrapped=false;document.getElementById('asavDecodeStatus').textContent='File selezionato. Seleziona un file chiavi e avvia la decodifica.';document.getElementById('asavDecode').disabled=false;document.getElementById('asavDownloadJsav').disabled=true;inspectAsav(f);document.getElementById('fsize').textContent=human(f.size);document.getElementById('analysis').textContent='Analisi in corso…';document.getElementById('hash').textContent='Calcolo…';try{let h=await digest(f);document.getElementById('hash').textContent=h;document.getElementById('analysis').textContent=`File: ${f.name} · Tipo dichiarato: ${f.type||'non specificato'} · Header: ${await headerPreview(f)} · Analisi locale completata.`;document.getElementById('backup').disabled=false}catch(err){document.getElementById('analysis').textContent='Impossibile calcolare l’hash in questo browser.'}});
 document.getElementById('backup').addEventListener('click',()=>{if(!currentFile)return;let a=document.createElement('a');a.href=URL.createObjectURL(currentFile);a.download='backup-'+currentFile.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
 async function compareFiles(){let a=document.getElementById('fileA').files[0],b=document.getElementById('fileB').files[0],out=document.getElementById('compareResult');if(!a||!b){out.textContent='Seleziona entrambi i file.';return}out.textContent='Confronto in corso…';let [ha,hb]=await Promise.all([digest(a),digest(b)]);out.innerHTML=`Dimensione A: ${human(a.size)}<br>Dimensione B: ${human(b.size)}<br>SHA-256 A: ${ha}<br>SHA-256 B: ${hb}<br><b style="color:${ha===hb?'#57d69a':'#ffbd86'}">${ha===hb?'I file sono identici':'I file sono differenti'}</b>`}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
