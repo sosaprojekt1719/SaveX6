@@ -204,3 +204,89 @@ def download_output(job_id: str):
     if meta["status"] != "ready_for_review":
         raise HTTPException(409, "Output non ancora disponibile")
     return FileResponse(path / "output.save", filename=f"sevex6-{job_id}-edited.save", media_type="application/octet-stream")
+
+
+class CloudSendBack(BaseModel):
+    account_confirmed: bool
+    game_id: str = Field(min_length=1, max_length=80)
+    slot_ids: list[str] = Field(min_length=1, max_length=30)
+    close_game_confirmed: bool
+    replace_cloud_confirmed: bool
+
+
+@app.post("/v1/jobs/{job_id}/cloud-send-back")
+def request_cloud_send_back(job_id: str, payload: CloudSendBack):
+    """Queue an explicit user-approved send-back request; never uploads by itself."""
+    path = job_dir(job_id)
+    meta = read_meta(path)
+    if meta.get("status") != "ready_for_review":
+        raise HTTPException(409, "Il salvataggio modificato deve essere prima revisionato")
+    if not (payload.account_confirmed and payload.close_game_confirmed and payload.replace_cloud_confirmed):
+        raise HTTPException(400, "Conferme account, chiusura gioco e sostituzione cloud obbligatorie")
+    if payload.game_id != "gta6":
+        raise HTTPException(400, "Gioco non supportato da questo flusso")
+    if meta.get("cloud_send_back", {}).get("status") in {"queued", "processing", "verified"}:
+        raise HTTPException(409, "Invio cloud già richiesto per questo job")
+    request_id = secrets.token_hex(16)
+    cloud = {
+        "id": request_id,
+        "status": "queued",
+        "game_id": payload.game_id,
+        "slot_ids": payload.slot_ids,
+        "requested_at": now(),
+        "verified_at": None,
+        "message": "In attesa di un adapter Xbox Cloud autorizzato",
+    }
+    meta["cloud_send_back"] = cloud
+    write_meta(path, meta)
+    return cloud
+
+
+@app.get("/v1/worker/cloud-next")
+def worker_cloud_next():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    for path in sorted(DATA_DIR.iterdir(), key=lambda p: p.stat().st_mtime if p.is_dir() else 0):
+        if not path.is_dir() or not JOB_ID_RE.fullmatch(path.name):
+            continue
+        try:
+            meta = read_meta(path)
+        except HTTPException:
+            continue
+        cloud = meta.get("cloud_send_back") or {}
+        if meta.get("expires_at", 0) <= now() or cloud.get("status") != "queued":
+            continue
+        cloud.update(status="processing", started_at=now())
+        meta["cloud_send_back"] = cloud
+        write_meta(path, meta)
+        return {"job_id": meta["id"], "input_sha256": meta.get("input_sha256"),
+                "output_sha256": meta.get("output_sha256"), "cloud_send_back": cloud}
+    return {"job": None}
+
+
+@app.post("/v1/worker/jobs/{job_id}/cloud-result")
+def worker_cloud_result(job_id: str, payload: dict[str, Any]):
+    path = job_dir(job_id)
+    meta = read_meta(path)
+    cloud = meta.get("cloud_send_back") or {}
+    if cloud.get("status") != "processing":
+        raise HTTPException(409, "Invio cloud non assegnato al worker")
+    status = payload.get("status")
+    if status not in {"verified", "failed"}:
+        raise HTTPException(400, "Esito non valido")
+    # Verified requires proof fields from the adapter; never accept a bare success flag.
+    if status == "verified":
+        required = ("account_xuid_hash", "game_id", "slot_ids", "cloud_readback_sha256", "backup_id")
+        if any(not payload.get(k) for k in required):
+            raise HTTPException(400, "Verifica cloud incompleta")
+        if payload["game_id"] != cloud["game_id"] or sorted(payload["slot_ids"]) != sorted(cloud["slot_ids"]):
+            raise HTTPException(400, "Account/gioco/slot non corrispondenti")
+        if payload["cloud_readback_sha256"] != meta.get("output_sha256"):
+            raise HTTPException(400, "Read-back cloud diverso dall'output approvato")
+        cloud.update({k: payload[k] for k in required})
+        cloud["verified_at"] = now()
+    else:
+        cloud["error"] = str(payload.get("error", "Trasferimento non completato"))[:500]
+    cloud["status"] = status
+    meta["cloud_send_back"] = cloud
+    write_meta(path, meta)
+    return cloud
