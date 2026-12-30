@@ -8,6 +8,7 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 ## Included
 - Mobile-first dashboard and module navigation.
 - Garage, Character, Weapons, Money, World and Progress editor interface shells.
+- Local vehicle customization preview with primary/secondary paint colors, finish presets, body-part and upgrade selections; these are design-only controls and do not write to save files.
 - Local file inspection with file size, declared MIME type, first 16 bytes and full SHA-256 fingerprint.
 - Read-only ASAV header parsing and metadata reporting.
 - ASAV structural checks for header size, supported container version, header checksum, story-save flags, slot name/index, autosave marker, logical end, file bounds, encrypted-body alignment, PKCS#7 padding range and declared decoded length.
