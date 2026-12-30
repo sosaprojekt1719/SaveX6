@@ -4,10 +4,10 @@
  * No game keys are included in this file. Keys must be provided by the user and are verified by fingerprint.
  */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.SEVEXASAVCodec = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
   "use strict";
 
   const HDR = 0x170;
