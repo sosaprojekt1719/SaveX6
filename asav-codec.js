@@ -134,6 +134,7 @@
     let slotEnd = slotBytes.indexOf(0);
     if (slotEnd < 0) slotEnd = slotBytes.length;
     slot = new TextDecoder("ascii").decode(slotBytes.subarray(0, slotEnd));
+    if (v.getUint32(20, true) !== HDR) fail("xbox_bad_header", "header size 0x" + v.getUint32(20, true).toString(16));
     const timeRaw = v.getBigUint64(0x20, true);
     return {
       version: v.getUint32(4, true),
@@ -514,24 +515,73 @@
     return result;
   }
 
+  function sghChain(header) {
+    let x = 0;
+    for (const [lo, hi] of [[0x10,0x18],[0x24,0x124],[0x18,0x1c],[0x1c,0x20],[0x20,0x24],[0x08,0x0c]]) {
+      x = joaatSigned(asBytes(header).subarray(lo, hi), x);
+    }
+    return x;
+  }
+
   function saveGameHeader(data) {
     const raw = asBytes(data);
     const h = parseHeader(raw);
     checkStoryHeader(h, raw.length, true);
+    if (h.version !== XBOX || raw.length !== h.end) {
+      fail("xbox_bad_header", "Save Game Header requires an Xbox container ending at its declared logical end");
+    }
     const header = new Uint8Array(SGH_SIZE);
     const v = new DataView(header.buffer);
     v.setUint32(0, SGH_VERSION, true);
     v.setUint32(4, raw.length, true);
-    v.setUint32(8, joaatSigned(raw), true);
-    v.setBigUint64(12, BigInt(h.time), true);
-    v.setUint32(20, h.listParam, true);
-    v.setUint32(24, h.clear, true);
-    v.setUint32(28, h.decoded, true);
-    const title = new TextEncoder().encode(h.title);
-    header.set(title.subarray(0, Math.min(title.length, 200)), 32);
-    const chain = joaatSigned(header.subarray(0, SGH_SIZE - 4));
-    v.setUint32(SGH_SIZE - 4, chain, true);
+    v.setUint32(8, joaatSigned(raw, 0), true);
+    header.set(raw.subarray(0x20,0x28), 0x10);
+    header.set(raw.subarray(0x154,0x158), 0x18);
+    header.set(raw.subarray(0x18,0x20), 0x1c);
+    header.set(raw.subarray(0x28,0x128), 0x24);
+    v.setUint32(0x0c, sghChain(header), true);
     return header;
+  }
+
+  function readSaveGameHeader(input) {
+    const b = asBytes(input);
+    if (b.length !== SGH_SIZE) fail("xbox_bad_header_blob", b.length + " bytes, not " + SGH_SIZE);
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const title = new TextDecoder("utf-16le").decode(b.subarray(0x24,0x124)).split("\\0",1)[0];
+    return {
+      version:v.getUint32(0,true), dataSize:v.getUint32(4,true), dataHash:v.getUint32(8,true),
+      chain:v.getUint32(0x0c,true), time:Number(v.getBigUint64(0x10,true)),
+      listParam:v.getUint32(0x18,true), clear:v.getUint32(0x1c,true), decoded:v.getUint32(0x20,true),
+      title, chainOk:v.getUint32(0x0c,true)===sghChain(b)
+    };
+  }
+
+  function checkSaveGameHeader(blob, data) {
+    return equalBytes(blob, saveGameHeader(data));
+  }
+
+  function unwrapSlayer(input) {
+    const b = asBytes(input);
+    const magic = [0x53,0x4c,0x41,0x59,0x45,0x52,0x31,0x00];
+    if (b.length < 12 || !magic.every((x,i)=>b[i]===x)) return null;
+    let at = 12;
+    const v = new DataView(b.buffer,b.byteOffset,b.byteLength);
+    while (at + 4 <= b.length) {
+      const nameLength = v.getUint32(at,true);
+      at += 4;
+      if (nameLength > b.length - at) return null;
+      at += nameLength;
+      if (at + 8 > b.length) return null;
+      const sizeBig = v.getBigUint64(at,true);
+      at += 8;
+      if (sizeBig > BigInt(b.length - at)) return null;
+      const size = Number(sizeBig);
+      if (size >= 4 && b[at]===0x41 && b[at+1]===0x53 && b[at+2]===0x41 && b[at+3]===0x56) {
+        return b.slice(at,at+size);
+      }
+      at += size;
+    }
+    return null;
   }
 
   function zipEntryName(slot) {
@@ -553,6 +603,6 @@
     HDR, TAG, MAX_FILE, MAX_JSAV, KEYS_FINGERPRINT,
     XboxSaveError, parseHeader, headerChecksum, joaatSigned, checkStoryHeader,
     parseKeys, keysFingerprint, pkcs7Pad, pkcs7Unpad, lz4Compress, lz4Decompress,
-    checkJsav, decode, encode, saveTag, saveGameHeader, detect, toHex, zipEntryName
+    checkJsav, decode, encode, saveTag, saveGameHeader, readSaveGameHeader, checkSaveGameHeader, unwrapSlayer, detect, toHex, zipEntryName
   });
 });
