@@ -24,3 +24,8 @@ test('wardrobe manager module has valid JavaScript syntax', () => {
   const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'wardrobe-manager.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(source));
 });
+
+test('save groups manager has valid JavaScript syntax', () => {
+  const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'save-groups.js'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(source));
+});
