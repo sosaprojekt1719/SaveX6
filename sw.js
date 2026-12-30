@@ -4,7 +4,9 @@ const CORE = [
   "./index.html",
   "./manifest.webmanifest",
   "./asav-validator.js",
-  "./intelligence.js",\n  "./vehicle-manager.js",\n  "./vehicle-catalog.json"
+  "./intelligence.js",
+  "./vehicle-manager.js",
+  "./vehicle-catalog.json"
 ];
 
 self.addEventListener("install", event => {
