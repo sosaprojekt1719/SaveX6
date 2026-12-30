@@ -161,6 +161,8 @@ test("the PWA loads and caches the local ASAV codec", () => {
   const worker = require("node:fs").readFileSync(require("node:path").join(root, "sw.js"), "utf8");
   assert.match(html, /<script src="\.\/asav-codec\.js"><\/script>/);
   assert.match(html, /id="asavDecode"/);
+  assert.match(html, /unwrapSlayer\(all\)/);
+  assert.match(html, /currentAsavBytes\|\|new Uint8Array/);
   assert.match(worker, /"\.\/asav-codec\.js"/);
   assert.match(worker, /"\.\/wardrobe-manager\.js"/);
   assert.match(worker, /"\.\/save-groups\.js"/);
