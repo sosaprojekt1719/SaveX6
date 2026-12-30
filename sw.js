@@ -1,4 +1,4 @@
-const CACHE = "sevex6-v10";
+const CACHE = "sevex6-v11";
 const CORE = [
   "./",
   "./index.html",
