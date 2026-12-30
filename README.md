@@ -65,3 +65,17 @@ SEVEX6 now has two client targets in the same repository:
 - **Native iOS companion:** `native/` contains an Expo iOS shell that opens the same SEVEX6 web client, applies safe-area handling and restricts in-app navigation to the SEVEX6 origin.
 
 The native shell is a first integration milestone, not a finished native editor. It does not yet embed the Save Garage Python engine or perform platform save writes. The 3D vehicle viewer and the full Save Garage modification tables still need to be ported with their dependencies and asset manifests; the save engine needs platform-specific adapters and validation against user-provided backups. Do not treat the iOS shell as an App Store-ready binary.
+
+
+## Save Garage integration baseline (Xbox-first)
+
+SEVEX6 now carries the upstream Save Garage engine source files needed as the starting point for the Xbox-first port:
+
+- `upstream/save-garage/engine/xboxsave.py` — ASAV Xbox container parsing, header checks and container operations.
+- `upstream/save-garage/engine/platforms.py` — platform save layout and conversion logic.
+- `upstream/save-garage/engine/garage.py` — vehicle records and garage save editing.
+- `upstream/save-garage/engine/encsave.py` — encrypted save handling.
+- `upstream/save-garage/engine/garagedata.py` — garage data definitions.
+- Existing imported garage modules: `garagemods.py`, `garagepaint.py`, and `garagepartswap.py`.
+
+These are preserved upstream source modules, not yet a running backend in the SEVEX6 web app. The Xbox ASAV module describes the Xbox format as experimental and not console-tested by its upstream author. SEVEX6 must therefore validate the actual Xbox import/export path with a user-provided backup before claiming Xbox write support. The static PWA cannot directly run this Python engine; the next integration task is a supported backend/bridge and a safe read-only validation path before any write operation.
