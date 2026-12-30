@@ -333,39 +333,39 @@
   function lz4Decompress(source, limit) {
     const src = asBytes(source);
     const max = limit === undefined ? MAX_JSAV : limit;
+    if (!Number.isSafeInteger(max) || max < 0 || max > MAX_JSAV) fail("xbox_bad_lz4", "invalid output limit");
     const out = new Uint8Array(max);
     let i = 0, length = 0;
-    try {
-      while (i < src.length) {
-        const token = src[i++];
-        let literals = token >>> 4;
-        if (literals === 15) {
-          let b;
-          do { b = src[i++]; literals += b; } while (b === 255);
-        }
-        if (i + literals > src.length) fail("xbox_bad_lz4", "literals run past the end");
-        if (length + literals > max) fail("xbox_bad_lz4", "unpacks past the output limit");
-        out.set(src.subarray(i, i + literals), length);
-        length += literals;
-        i += literals;
-        if (i === src.length) break;
-        if (i + 2 > src.length) fail("xbox_bad_lz4", "missing match offset");
-        const offset = src[i] | (src[i + 1] << 8);
-        i += 2;
-        let match = token & 15;
-        if (match === 15) {
-          let b;
-          do { b = src[i++]; match += b; } while (b === 255);
-        }
-        match += 4;
-        if (!offset || offset > length) fail("xbox_bad_lz4", "invalid match offset");
-        if (length + match > max) fail("xbox_bad_lz4", "unpacks past the output limit");
-        for (let j = 0; j < match; j++) out[length + j] = out[length - offset + j];
-        length += match;
+    function extendedLength(base) {
+      let value = base;
+      if (base === 15) {
+        let b;
+        do {
+          if (i >= src.length) fail("xbox_bad_lz4", "the block ends in a length extension");
+          b = src[i++];
+          value += b;
+          if (!Number.isSafeInteger(value) || value > max) fail("xbox_bad_lz4", "unpacks past the output limit");
+        } while (b === 255);
       }
-    } catch (e) {
-      if (e instanceof XboxSaveError) throw e;
-      fail("xbox_bad_lz4", "the block ends in the middle of a sequence");
+      return value;
+    }
+    while (i < src.length) {
+      const token = src[i++];
+      const literals = extendedLength(token >>> 4);
+      if (i + literals > src.length) fail("xbox_bad_lz4", "literals run past the end");
+      if (length + literals > max) fail("xbox_bad_lz4", "unpacks past the output limit");
+      out.set(src.subarray(i, i + literals), length);
+      length += literals;
+      i += literals;
+      if (i === src.length) break;
+      if (i + 2 > src.length) fail("xbox_bad_lz4", "missing match offset");
+      const offset = src[i] | (src[i + 1] << 8);
+      i += 2;
+      const match = extendedLength(token & 15) + 4;
+      if (!offset || offset > length) fail("xbox_bad_lz4", "invalid match offset");
+      if (length + match > max) fail("xbox_bad_lz4", "unpacks past the output limit");
+      for (let j = 0; j < match; j++) out[length + j] = out[length - offset + j];
+      length += match;
     }
     return out.slice(0, length);
   }
