@@ -32,7 +32,7 @@ The Save Garage source is distributed under GPL-3.0 with additional terms record
 - Local decision history (last 100 entries) stored in browser localStorage.
 - Local file inspection with file size, declared MIME type, first 16 bytes and full SHA-256 fingerprint.
 - ASAV header parsing, metadata reporting and structural checks in the browser.
-- Browser-side ASAV codec port: user-supplied key-file fingerprint verification, authenticated decode, JSAV structure checks, local JSAV export, ASAV encode round-trip verification, and Xbox Save Game Header generation. Key material is not bundled or persisted.
+- Browser-side ASAV codec port: user-supplied key-file fingerprint verification, authenticated decode, JSAV structure checks, local JSAV export, ASAV encode round-trip verification, Xbox Save Game Header generation and extraction of ASAV from SLAYER archives. Key material is not bundled or persisted.
 - ASAV structural checks for header size, supported container version, header checksum, story-save flags, slot name/index, autosave marker, logical end, file bounds, encrypted-body alignment, PKCS#7 padding range and declared decoded length.
 - Detection of possible trailing bytes after the logical end, without treating them as proof of corruption (some fixed-size PS5 files can contain bytes after the logical end).
 - Local JSON export of the ASAV inspection report.
