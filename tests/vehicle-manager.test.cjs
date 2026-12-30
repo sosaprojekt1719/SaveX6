@@ -19,3 +19,8 @@ test('vehicle manager module has valid JavaScript syntax', () => {
   const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'vehicle-manager.js'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(source));
 });
+
+test('wardrobe manager module has valid JavaScript syntax', () => {
+  const source = fs.readFileSync(require('node:path').join(__dirname, '..', 'wardrobe-manager.js'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(source));
+});
