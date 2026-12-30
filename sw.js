@@ -1,9 +1,10 @@
-const CACHE = "sevex6-v11";
+const CACHE = "sevex6-v12";
 const CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./asav-validator.js",
+  "./asav-codec.js",
   "./intelligence.js",
   "./vehicle-manager.js",
   "./wardrobe-manager.js",
