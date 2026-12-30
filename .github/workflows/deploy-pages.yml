@@ -29,6 +29,20 @@ jobs:
           node-version: 22
       - name: Run ASAV validator tests
         run: node --test tests/*.test.cjs
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Save Garage engine dependencies
+        run: python -m pip install -r upstream/save-garage/requirements.txt
+      - name: Run upstream ASAV, Xbox cloud and hosted web-edit regression tests
+        working-directory: upstream/save-garage
+        env:
+          PYTHONPATH: engine:engine/workers:vendor:tests
+        run: |
+          python tests/test_xboxsave.py
+          python tests/test_xbox_cloud.py
+          python tests/test_webedit_168.py
       - name: Stage the web app (keep source archives out of the public site)
         run: |
           set -euo pipefail
