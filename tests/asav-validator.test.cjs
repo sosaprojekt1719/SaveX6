@@ -2,6 +2,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const { inspectAsav, headerChecksum, HEADER_SIZE } = require("../asav-validator.js");
 
 function buildStorySave(options = {}) {
@@ -93,4 +96,17 @@ test("limits the deep container profile to story-save records", () => {
   assert.equal(report.integrityTrailerDeclared, false);
   assert.equal(report.checks.find(x => x.code === "story_container_validation").status, "warning");
   assert.equal(report.checks.some(x => x.code === "logical_end_alignment"), false);
+});
+
+
+test("index and service-worker JavaScript parse without syntax errors", () => {
+  const root = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scripts.length >= 2, "expected the validator import and the application script");
+  for (let i = 0; i < scripts.length; i++) {
+    new vm.Script(scripts[i][1], { filename: "index-inline-" + i + ".js" });
+  }
+  const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  new vm.Script(worker, { filename: "sw.js" });
 });
