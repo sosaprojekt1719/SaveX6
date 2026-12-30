@@ -1,9 +1,10 @@
-const CACHE = "sevex6-v06";
+const CACHE = "sevex6-v07";
 const CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./asav-validator.js"
+  "./asav-validator.js",
+  "./intelligence.js"
 ];
 
 self.addEventListener("install", event => {
