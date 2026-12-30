@@ -1,15 +1,18 @@
 # SEVEX6 — Advanced Save Studio
 
-Build 0.2 · iPhone-first PWA prototype.
+Build 0.3 · iPhone-first PWA prototype.
+
+## Project direction
+SEVEX6 is an independent, modular save-analysis workspace. Game-specific compatibility profiles will be developed separately and marked as unverified until their file formats and workflows have been tested.
 
 ## Included
 - Mobile-first dashboard and module navigation.
-- Garage, Character, Weapons, Money, World and Progress editor shells.
-- Local save-file inspection with size and SHA-256 fingerprinting.
+- Garage, Character, Weapons, Money, World and Progress editor interface shells.
+- Local file inspection with file size, declared MIME type, first 16 bytes and full SHA-256 fingerprint.
 - Byte-for-byte backup download.
-- Comparison of two local files by size and SHA-256.
+- Comparison of two local files using size and full SHA-256 fingerprints.
 
 ## Current limitations
-This is a prototype. It does **not** yet parse or edit GTA VI save data, decrypt or re-encrypt Xbox saves, access Xbox Cloud, or synchronize with an Xbox console. The editor modules are interface shells until a documented and verified save format is available.
+This is still a prototype. It does not yet decode, parse, edit, decrypt or re-encrypt any game save format. It does not access cloud-save services or synchronize with a console. The editor modules are interface shells until a documented and verified save format and safe read/write workflow are available.
 
-The project is independent and is not affiliated with Rockstar Games, Take-Two, or Microsoft. Never enter Xbox credentials or tokens into this prototype.
+The project is independent and is not affiliated with any game publisher, platform holder, or console manufacturer. Never enter account credentials, passwords, or authentication tokens into this prototype.
