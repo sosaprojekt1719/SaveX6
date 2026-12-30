@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "SEVEX6",
+    "slug": "sevex6",
+    "scheme": "sevex6",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sevex6.studio"
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}
