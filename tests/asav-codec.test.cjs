@@ -163,6 +163,9 @@ test("the PWA loads and caches the local ASAV codec", () => {
   assert.match(html, /id="asavDecode"/);
   assert.match(html, /unwrapSlayer\(all\)/);
   assert.match(html, /currentAsavBytes\|\|new Uint8Array/);
+  assert.match(html, /keyFile\.size>256\*1024/);
+  assert.match(html, /keys\.key\.fill\(0\)/);
+  assert.match(html, /await currentAsavReady/);
   assert.match(worker, /"\.\/asav-codec\.js"/);
   assert.match(worker, /"\.\/wardrobe-manager\.js"/);
   assert.match(worker, /"\.\/save-groups\.js"/);
