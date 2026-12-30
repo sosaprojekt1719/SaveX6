@@ -36,7 +36,6 @@ jobs:
           cp index.html manifest.webmanifest sw.js README.md LICENSE NOTICE CREDITS.md site/
           cp asav-validator.js asav-codec.js intelligence.js vehicle-manager.js wardrobe-manager.js save-groups.js vehicle-3d.js vehicle-catalog.json site/
           cp -a vendor site/vendor
-          find . -maxdepth 1 -type f \\( -name "*.png" -o -name "*.svg" -o -name "*.webp" \\) -exec cp {} site/ \\;
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
