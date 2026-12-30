@@ -258,8 +258,8 @@ def worker_cloud_next():
         cloud.update(status="processing", started_at=now())
         meta["cloud_send_back"] = cloud
         write_meta(path, meta)
-        return {"job_id": meta["id"], "input_sha256": meta.get("input_sha256"),
-                "output_sha256": meta.get("output_sha256"), "cloud_send_back": cloud}
+        return {"job": {"job_id": meta["id"], "input_sha256": meta.get("input_sha256"),
+                "output_sha256": meta.get("output_sha256"), "cloud_send_back": cloud}}
     return {"job": None}
 
 
