@@ -152,7 +152,7 @@ out.innerHTML='<b>Contenitore ASAV riconosciuto</b><br>'+
 'Checksum header: '+(h.storedChecksum===report.computedChecksum?'valido':'non valido')+'<br>'+
 '<b style="display:block;color:'+statusColor+';margin:10px 0 7px">'+statusText+' — '+escapeHTML(report.summary)+'</b>'+
 checks+
-'<p class="muted" style="margin-top:10px">Il payload resta cifrato. Questa analisi non verifica il trailer SHA-256 keyed, non decifra il contenuto JSAV e non modifica il file originale.</p>';
+'<p class="muted" style="margin-top:10px">${report.encryptedPayload ? "Il payload risulta marcato come cifrato nell’header." : "Il flag di cifratura non è impostato nell’header."} ${report.integrityTrailerDeclared ? "Il trailer d’integrità è dichiarato ma non viene verificato." : "L’header non dichiara il trailer d’integrità."} Nessuna decifratura o modifica del file originale viene eseguita.</p>';
 }catch(error){
 out.textContent='Analisi non riuscita: '+String(error&&error.message||error);
 }
