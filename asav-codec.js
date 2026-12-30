@@ -547,7 +547,7 @@
     const b = asBytes(input);
     if (b.length !== SGH_SIZE) fail("xbox_bad_header_blob", b.length + " bytes, not " + SGH_SIZE);
     const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-    const title = new TextDecoder("utf-16le").decode(b.subarray(0x24,0x124)).split("\\0",1)[0];
+    const title = new TextDecoder("utf-16le").decode(b.subarray(0x24,0x124)).split("\0",1)[0];
     return {
       version:v.getUint32(0,true), dataSize:v.getUint32(4,true), dataHash:v.getUint32(8,true),
       chain:v.getUint32(0x0c,true), time:Number(v.getBigUint64(0x10,true)),
