@@ -8,8 +8,13 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 ## Included
 - Mobile-first dashboard and module navigation.
 - Garage, Character, Weapons, Money, World and Progress editor interface shells.
-- Vehicle Manager with a 334-model catalogue adapted from Save Garage research data, search/category filters, local garage draft, add/remove and JSON export. The draft is not written into a game save.\n- Local vehicle customization preview with primary/secondary paint colors, finish presets, body-part and upgrade selections; these are design-only controls and do not write to save files.
-- SEVEX6 Intelligence local rule-based story guide prototype: goal selection, mission/checkpoint selection, quick choice questionnaire, source-linked consequence cards and explicit confidence/provenance labels. No external AI API or paid inference service is required for this first version.\n- Community reports can be stored as unverified and are not presented as confirmed walkthrough facts.\n- Optional screenshot attachment in the guide flow; the current build does not perform automatic image recognition.\n- Local decision history (last 100 entries) stored in browser localStorage.\n- Local file inspection with file size, declared MIME type, first 16 bytes and full SHA-256 fingerprint.
+- Vehicle Manager with a 334-model catalogue adapted from Save Garage research data, search/category filters, local garage draft, add/remove and JSON export. The draft is not written into a game save.
+- Local vehicle customization preview with primary/secondary paint colors, finish presets, body-part and upgrade selections; these are design-only controls and do not write to save files.
+- SEVEX6 Intelligence local rule-based story guide prototype: goal selection, mission/checkpoint selection, quick choice questionnaire, source-linked consequence cards and explicit confidence/provenance labels. No external AI API or paid inference service is required for this first version.
+- Community reports can be stored as unverified and are not presented as confirmed walkthrough facts.
+- Optional screenshot attachment in the guide flow; the current build does not perform automatic image recognition.
+- Local decision history (last 100 entries) stored in browser localStorage.
+- Local file inspection with file size, declared MIME type, first 16 bytes and full SHA-256 fingerprint.
 - Read-only ASAV header parsing and metadata reporting.
 - ASAV structural checks for header size, supported container version, header checksum, story-save flags, slot name/index, autosave marker, logical end, file bounds, encrypted-body alignment, PKCS#7 padding range and declared decoded length.
 - Detection of possible trailing bytes after the logical end, without treating them as proof of corruption (some fixed-size PS5 files can contain bytes after the logical end).
@@ -50,3 +55,13 @@ The original project's support page is linked here: https://savegarage.dev/suppo
 This commit establishes the required licensing and attribution layer and updates the app identity/version. It does **not** yet mean that the complete Save Garage vehicle editor, 3D viewer, save-writing engine, PS5 transfer/decryption flow or Xbox cloud integration have been ported into this browser-only PWA. Those components depend on a substantial Python engine, desktop/local services, platform-specific workflows and game data. They must be ported and tested as separate modules before SEVEX6 can claim equivalent functionality.
 
 Current SEVEX6 vehicle controls remain a local visual preview; they do not modify vehicle records in a game save. No platform is considered fully read/write compatible solely because its container/header can be detected.
+
+
+## Two-client architecture — build 0.9
+
+SEVEX6 now has two client targets in the same repository:
+
+- **Web PWA:** the root project remains installable from Safari and deploys independently as the website.
+- **Native iOS companion:** `native/` contains an Expo iOS shell that opens the same SEVEX6 web client, applies safe-area handling and restricts in-app navigation to the SEVEX6 origin.
+
+The native shell is a first integration milestone, not a finished native editor. It does not yet embed the Save Garage Python engine or perform platform save writes. The 3D vehicle viewer and the full Save Garage modification tables still need to be ported with their dependencies and asset manifests; the save engine needs platform-specific adapters and validation against user-provided backups. Do not treat the iOS shell as an App Store-ready binary.
