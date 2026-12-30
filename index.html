@@ -72,7 +72,7 @@ label{display:block;color:#aab5c0;font-size:11px;margin-top:12px}input,select,te
 <button class="tile" onclick="go('progress')">🏆<b>Progressi</b><small>Statistiche e checklist</small></button>
 </div></div></section><section id="garage" class="screen">
 <div class="kicker">Module 01</div><h1>Garage Editor</h1>
-<p class="desc">Progetta una configurazione del veicolo e visualizza le modifiche in anteprima. La scrittura nel salvataggio sarà attivata solo dopo la verifica del formato specifico.</p>
+<p class="desc">Catalogo veicoli, garage personale e configurazione. La bozza viene salvata localmente; la scrittura nel salvataggio richiede ancora il motore specifico della piattaforma.</p><div id="vehicleManager"></div>
 <div class="card">
 <div class="row"><b>Vehicle preview</b><span class="state demo">ANTEPRIMA LOCALE</span></div>
 <div id="vehiclePreview" class="vehicle-preview" aria-label="Anteprima stilizzata del veicolo">
@@ -140,7 +140,7 @@ label{display:block;color:#aab5c0;font-size:11px;margin-top:12px}input,select,te
 </main>
 <nav class="nav"><button class="active" data-id="home" onclick="go('home')"><b>⌂</b>Home</button><button data-id="connect" onclick="go('connect')"><b>＋</b>Open</button><button data-id="intelligence" onclick="go('intelligence')"><b>🧠</b>Guide</button><button data-id="garage" onclick="go('garage')"><b>🚘</b>Garage</button><button data-id="inspector" onclick="go('inspector')"><b>🔍</b>Inspector</button><button data-id="compare" onclick="go('compare')"><b>🧬</b>Compare</button><button data-id="settings" onclick="go('settings')"><b>⚙</b>Info</button></nav>
 <div id="toast" style="position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#26313c;border:1px solid #455363;color:white;padding:11px 15px;border-radius:12px;font-size:12px;display:none;z-index:20;max-width:90%;text-align:center"></div>
-<script src="./asav-validator.js"></script><script src="./intelligence.js"></script>
+<script src="./asav-validator.js"></script><script src="./intelligence.js"></script><script src="./vehicle-manager.js"></script>
 <script>
 function updateVehiclePreview(){
 const primary=document.getElementById('primaryPaint');
