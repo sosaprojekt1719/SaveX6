@@ -154,3 +154,13 @@ test("parses a user-supplied JSON key file without persisting it", async () => {
   assert.deepEqual(parsed.key, keys.key);
   assert.match(parsed.fingerprint, /^[0-9a-f]{64}$/);
 });
+
+test("the PWA loads and caches the local ASAV codec", () => {
+  const root = require("node:path").join(__dirname, "..");
+  const html = require("node:fs").readFileSync(require("node:path").join(root, "index.html"), "utf8");
+  const worker = require("node:fs").readFileSync(require("node:path").join(root, "sw.js"), "utf8");
+  assert.match(html, /<script src="\.\/asav-codec\.js"><\/script>/);
+  assert.match(html, /id="asavDecode"/);
+  assert.match(worker, /"\.\/asav-codec\.js"/);
+  assert.match(worker, /sevex6-v12/);
+});
