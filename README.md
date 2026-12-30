@@ -7,11 +7,13 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 
 ## Why SEVEX6 exists
 
-SEVEX6 was created as a mobile-first project, designed to be used on a smartphone — especially iPhone — rather than as a PC application. Its purpose is to bring the save-management and editing workflows of Save Garage into an independent SEVEX-branded experience that is practical to use directly from a phone, with a clear focus on accessibility, transparency and careful validation.
+SEVEX6 nasce da un'esigenza concreta: ci sono giocatori che vorrebbero gestire e modificare i propri salvataggi, usare strumenti come quelli offerti da Save Garage e personalizzare la propria esperienza, ma possiedono soltanto una console e non hanno un PC su cui eseguire quei programmi.
 
-The project is being developed in stages rather than presenting unfinished features as working tools. Reading a file, recognising a container or displaying an editor is not the same as safely changing a real game save. For that reason, platform support and write operations are only to be described as supported after the complete import, edit, export and verification path has been implemented and tested with suitable user-owned backups. Xbox is the first integration target.
+Questa barriera esclude proprio chi avrebbe bisogno di uno strumento accessibile. SEVEX6 vuole abbatterla: portare queste possibilità su dispositivi che le persone hanno già, in particolare iPhone e browser, così che non sia necessario comprare o avere un computer per poter lavorare sui propri salvataggi. La console resta il dispositivo su cui si gioca; telefono o web diventano il punto da cui gestire il lavoro sui file, nei limiti consentiti dai flussi di trasferimento supportati.
 
-SEVEX6 is not intended to bypass console security, obtain account credentials or imply endorsement by a game publisher or platform holder. It is an independent mobile app project built to give users a clearer, more accessible workspace for managing their own save files directly from a phone. A desktop/PC application is not the project's target.
+L'obiettivo non è creare una semplice versione ridotta o una vetrina di Save Garage. Vogliamo riprodurne le funzionalità essenziali in un'esperienza SEVEX6 utilizzabile anche da chi non possiede un PC: importazione e gestione dei salvataggi, strumenti di modifica, esportazione e verifica. Xbox è il primo obiettivo d'integrazione. Ogni funzione deve essere implementata e testata prima di essere presentata come operativa.
+
+SEVEX6 nasce quindi per rendere più accessibili strumenti che altrimenti richiederebbero un computer, non per sostituire la console o aggirarne le protezioni. È un progetto indipendente, senza affiliazione o approvazione da parte di produttori di giochi o piattaforme.
 
 ## Credits and acknowledgements
 
