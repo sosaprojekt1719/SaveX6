@@ -1,6 +1,6 @@
 # SEVEX6 — Advanced Save Studio
 
-Build 0.7 · iPhone-first PWA prototype.
+Build 0.8 · iPhone-first PWA, integrating the Save Garage GPL-3.0 codebase in staged modules.
 
 ## Project direction
 SEVEX6 is an independent, modular save-analysis workspace. Game-specific compatibility profiles are developed separately and remain marked as unverified until their file formats and workflows have been tested.
@@ -33,3 +33,20 @@ node --test tests/*.test.cjs
 
 ## Independence
 SEVEX6 is an independent project and is not affiliated with any game publisher, platform holder, or console manufacturer.
+
+
+## Save Garage integration and licensing
+
+SEVEX6 is a modified version based on Save Garage by NotHGM. It is not the official Save Garage release and is not made, checked or supported by NotHGM.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+The upstream project is licensed under GNU GPL version 3 with additional terms in `NOTICE`. The upstream `LICENSE`, `NOTICE` and `CREDITS.md` are retained in this repository. Third-party notices and licences remain applicable to their respective components.
+
+The original project's support page is linked here: https://savegarage.dev/support
+
+### Integration status — build 0.8
+
+This commit establishes the required licensing and attribution layer and updates the app identity/version. It does **not** yet mean that the complete Save Garage vehicle editor, 3D viewer, save-writing engine, PS5 transfer/decryption flow or Xbox cloud integration have been ported into this browser-only PWA. Those components depend on a substantial Python engine, desktop/local services, platform-specific workflows and game data. They must be ported and tested as separate modules before SEVEX6 can claim equivalent functionality.
+
+Current SEVEX6 vehicle controls remain a local visual preview; they do not modify vehicle records in a game save. No platform is considered fully read/write compatible solely because its container/header can be detected.
