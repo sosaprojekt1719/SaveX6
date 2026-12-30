@@ -1,0 +1,6 @@
+Repository: https://github.com/NotHGM/save-garage
+Branch: main
+Commit: 4113549e9ddccd00e7b3485b0cc9c280ce18aa3a
+Imported by: SEVEX6 source snapshot workflow
+Existing SEVEX6 files are preserved; only missing upstream files are added.
+See the adjacent LICENSE, NOTICE and CREDITS.md for applicable terms and attribution.
