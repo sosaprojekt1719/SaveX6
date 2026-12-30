@@ -49,6 +49,32 @@ def process_save(input_path: Path, output_path: Path) -> None:
     raise RuntimeError("Nessun adapter di modifica SEVEX6 configurato: job lasciato non elaborato")
 
 
+def report_cloud_unavailable(job_id: str) -> None:
+    """Fail closed until the upstream Xbox broker is wired to an isolated Xbox-app session."""
+    body = json.dumps({
+        "status": "failed",
+        "error": "Xbox Send back non eseguibile: manca l'adapter Windows collegato al broker Xbox App di Save Garage."
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        BASE_URL + f"/v1/worker/jobs/{job_id}/cloud-result",
+        data=body,
+        method="POST",
+        headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=90) as response:
+        response.read()
+
+
+def process_cloud_queue() -> None:
+    payload = json.loads(request("/v1/worker/cloud-next"))
+    job = payload.get("job")
+    if not job:
+        return
+    # Do not fake a successful cloud upload. The Save Garage controller requires its full app runtime,
+    # an authenticated Xbox-app broker and cloud read-back verification.
+    report_cloud_unavailable(job["job_id"])
+
+
 def main() -> None:
     if not BASE_URL.startswith("https://") or not TOKEN:
         raise SystemExit("Configura SEVEX6_BRIDGE_URL (HTTPS) e SEVEX6_BRIDGE_TOKEN")
@@ -56,6 +82,7 @@ def main() -> None:
     print("SEVEX6 worker avviato; cloud transfer non configurato.")
     while True:
         try:
+            process_cloud_queue()
             payload = json.loads(request("/v1/worker/next"))
             job = payload.get("job")
             if not job:
