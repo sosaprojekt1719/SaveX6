@@ -27,7 +27,7 @@ label{display:block;color:#aab5c0;font-size:11px;margin-top:12px}input,select,te
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body>
-<header><div><div class="logo">SEVE<i>X</i>6</div><div class="sub">ADVANCED SAVE STUDIO</div></div><div class="pill">BUILD 0.6 · IOS</div></header>
+<header><div><div class="logo">SEVE<i>X</i>6</div><div class="sub">ADVANCED SAVE STUDIO</div></div><div class="pill">BUILD 0.8 · IOS</div></header>
 <main>
 <section id="home" class="screen active">
 <div class="hero"><div class="kicker">Welcome back</div><h1>Il controllo<br>del tuo save.</h1><p class="desc">Un centro strumenti modulare per analizzare, organizzare e preparare modifiche ai salvataggi.</p><div class="row"><span class="state demo">PROTOTIPO LOCALE</span><span class="muted">Xbox Series S · target</span></div></div>
@@ -240,7 +240,7 @@ out.textContent='Analisi non riuscita: '+String(error&&error.message||error);
 }
 function downloadAsavReport(){
 if(!latestAsavReport)return;
-const payload={product:"SEVEX6",build:"0.6",generatedAt:new Date().toISOString(),inspection:latestAsavReport};
+const payload={product:"SEVEX6",build:"0.8",generatedAt:new Date().toISOString(),inspection:latestAsavReport};
 const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
 const url=URL.createObjectURL(blob);
 const a=document.createElement("a");
@@ -256,4 +256,13 @@ document.getElementById('savefile').addEventListener('change',async e=>{let f=e.
 document.getElementById('backup').addEventListener('click',()=>{if(!currentFile)return;let a=document.createElement('a');a.href=URL.createObjectURL(currentFile);a.download='backup-'+currentFile.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
 async function compareFiles(){let a=document.getElementById('fileA').files[0],b=document.getElementById('fileB').files[0],out=document.getElementById('compareResult');if(!a||!b){out.textContent='Seleziona entrambi i file.';return}out.textContent='Confronto in corso…';let [ha,hb]=await Promise.all([digest(a),digest(b)]);out.innerHTML=`Dimensione A: ${human(a.size)}<br>Dimensione B: ${human(b.size)}<br>SHA-256 A: ${ha}<br>SHA-256 B: ${hb}<br><b style="color:${ha===hb?'#57d69a':'#ffbd86'}">${ha===hb?'I file sono identici':'I file sono differenti'}</b>`}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+</script>
+<footer style="padding:24px 18px 40px;color:#93a0ad;font-size:12px;line-height:1.55;border-top:1px solid #2b3541;margin-top:24px">
+<strong style="color:#f3f6f9">SEVEX6 — Advanced Save Studio</strong><br>
+Modified version based on Save Garage; independent and not the official Save Garage release. Not made, checked or supported by NotHGM.<br>
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)<br>
+<a href="https://savegarage.dev/support" target="_blank" rel="noopener" style="color:#ff8b32">Support the original Save Garage project</a> ·
+<a href="NOTICE" target="_blank" style="color:#ff8b32">Legal notices</a> ·
+<a href="LICENSE" target="_blank" style="color:#ff8b32">GPL-3.0</a> ·
+<a href="CREDITS.md" target="_blank" style="color:#ff8b32">Credits</a>
+</footer></body></html>
