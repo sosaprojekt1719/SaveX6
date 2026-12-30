@@ -103,6 +103,7 @@ function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.togg
 let currentFile=null;
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function u32(d,o){return new DataView(d).getUint32(o,true)}
+function asavHeaderChecksum(bytes){let x=0x4bf672ed;for(let i=0;i<0x170;i++){const n=(i>=0x160&&i<0x164)?0:(bytes[i]>127?bytes[i]-256:bytes[i]);x=(x+n)>>>0;x=(x+(x<<10))>>>0;x^=x>>>6}x=(x+(x<<3))>>>0;x^=x>>>11;x=(x+(x<<15))>>>0;return x>>>0}
 function inspectAsav(file){
 const out=document.getElementById('asavResult');
 if(!file){out.textContent='In attesa di un file.';return}
@@ -115,11 +116,11 @@ const version=u32(v,4),kind=u32(v,8),mode=u32(v,12),flags=u32(v,16),header=u32(v
 const stamp=Number(v.getBigUint64(0x20,true));
 const titleBytes=b.slice(0x28,0x128);let title='';for(let i=0;i<titleBytes.length-1;i+=2){const n=titleBytes[i]|(titleBytes[i+1]<<8);if(!n)break;title+=String.fromCharCode(n)}
 let slot='';for(let i=0x128;i<0x150&&b[i];i++)slot+=String.fromCharCode(b[i]);
-const percent=v.getFloat32(0x158,true),index=u32(v,0x15c),end=u32(v,0x168);
+const percent=v.getFloat32(0x158,true),index=u32(v,0x15c),end=u32(v,0x168),storedChecksum=u32(v,0x160),calculatedChecksum=asavHeaderChecksum(b);
 const platform=version===1?'PS5 container':version===2?'Xbox Series container':'Versione non riconosciuta';
 const kindName=kind===1?'Story save':kind===2?'Settings':kind===3?'Player data':'Tipo sconosciuto';
-const issues=[];if(header!==0x170)issues.push('dimensione header inattesa');if(end> b.length||end<0x170)issues.push('lunghezza dichiarata non coerente');if(!Number.isFinite(percent)||percent<0||percent>100)issues.push('percentuale non valida');
-out.innerHTML='<b>ASAV riconosciuto</b><br>Piattaforma: '+platform+'<br>Tipo: '+kindName+' · Mode: '+mode+'<br>Slot: '+(slot||'non indicato')+' · Indice: '+index+'<br>Titolo: '+(title||'non indicato')+'<br>Completamento: '+(Number.isFinite(percent)?percent.toFixed(2)+'%':'non disponibile')+'<br>Versione: '+version+' · Flag: 0x'+flags.toString(16)+'<br>Header: 0x'+header.toString(16)+' · Payload compresso: '+packed+' B · Dati dichiarati: '+plain+' B<br>Timestamp: '+(stamp?new Date(stamp*1000).toLocaleString():'non disponibile')+'<br>Dimensione file: '+human(b.length)+'<br><b style="color:'+(issues.length?'#ffbd86':'#57d69a')+'">'+(issues.length?'Controlli: '+issues.join('; '):'Controlli strutturali di base superati')+'</b><br><small>Header read-only: non è stata eseguita alcuna decifratura, modifica o verifica della firma/integrità completa.</small>';
+const issues=[];if(header!==0x170)issues.push('dimensione header inattesa');if(end>file.size||end<0x170)issues.push('lunghezza dichiarata non coerente');if(storedChecksum!==calculatedChecksum)issues.push('checksum header non valido');if(!Number.isFinite(percent)||percent<0||percent>100)issues.push('percentuale non valida');
+out.innerHTML='<b>ASAV riconosciuto</b><br>Piattaforma: '+platform+'<br>Tipo: '+kindName+' · Mode: '+mode+'<br>Slot: '+(slot||'non indicato')+' · Indice: '+index+'<br>Titolo: '+(title||'non indicato')+'<br>Completamento: '+(Number.isFinite(percent)?percent.toFixed(2)+'%':'non disponibile')+'<br>Versione: '+version+' · Flag: 0x'+flags.toString(16)+'<br>Header: 0x'+header.toString(16)+' · Checksum: '+(storedChecksum===calculatedChecksum?'valido':'non valido')+' · Payload compresso: '+packed+' B · Dati dichiarati: '+plain+' B<br>Timestamp: '+(stamp?new Date(stamp*1000).toLocaleString():'non disponibile')+'<br>Dimensione file: '+human(b.length)+'<br><b style="color:'+(issues.length?'#ffbd86':'#57d69a')+'">'+(issues.length?'Controlli: '+issues.join('; '):'Controlli strutturali di base superati')+'</b><br><small>Header read-only: non è stata eseguita alcuna decifratura, modifica o verifica della firma/integrità completa.</small>';
 return
 }
 if(b.length>=12&&b[8]===0x0b&&b[9]===0x2a&&b[10]===0x33&&b[11]===0x01&&b.length%(64*1024)===0){
