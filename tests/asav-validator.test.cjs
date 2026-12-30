@@ -102,7 +102,7 @@ test("limits the deep container profile to story-save records", () => {
 test("index and service-worker JavaScript parse without syntax errors", () => {
   const root = path.join(__dirname, "..");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const scripts = [...html.matchAll(/<script(?![^>]*type=["\x27]importmap["\x27])[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script(?![^>]*type=["']importmap["'])[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length >= 2, "expected the validator import and the application script");
   for (let i = 0; i < scripts.length; i++) {
     new vm.Script(scripts[i][1], { filename: "index-inline-" + i + ".js" });
