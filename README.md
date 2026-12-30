@@ -106,3 +106,14 @@ SEVEX6 now carries the upstream Save Garage engine source files needed as the st
 - Existing imported garage modules: `garagemods.py`, `garagepaint.py`, and `garagepartswap.py`.
 
 These are preserved upstream source modules, not yet a running backend in the SEVEX6 web app. The Xbox ASAV module describes the Xbox format as experimental and not console-tested by its upstream author. SEVEX6 must therefore validate the actual Xbox import/export path with a user-provided backup before claiming Xbox write support. The static PWA cannot directly run this Python engine; the next integration task is a supported backend/bridge and a safe read-only validation path before any write operation.
+
+
+## SEVEX6 phone-to-Xbox architecture — bridge prototype
+
+SEVEX6 is its own product; the Windows component is intended to run remotely so the player only needs a phone and console. The first transport prototype is now in `bridge/` and `worker/`:
+
+- `bridge/` accepts an authenticated phone upload, assigns a random job ID, stores each file in its own job directory, and exposes a worker queue and output download.
+- `worker/` contains a Windows worker protocol. It verifies the input SHA-256 and deliberately refuses to process a save until a tested SEVEX6 game adapter is configured.
+- `docs/PHONE-TO-XBOX-ARCHITECTURE.md` defines the full data path and safety requirements.
+
+**This is groundwork, not a working Xbox transfer.** The bridge is not deployed, no Windows VM is provisioned, the save-processing adapter is not complete, and Xbox cloud transfer/read-back verification are not implemented. The worker must use a separate Windows user/session for each customer and a supported user-authorized Xbox app workflow. Never provide Microsoft passwords, cookies or access tokens to SEVEX6.
