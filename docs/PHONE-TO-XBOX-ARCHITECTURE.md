@@ -8,7 +8,7 @@ SEVEX6 is its own product. The phone is the user's primary interface; the Window
 2. **SEVEX6 bridge:** authenticate the request, create a random job ID, validate upload size, calculate SHA-256 and store the copy in an isolated job directory.
 3. **Windows worker VM:** claim one job, download the file, verify the input hash, run the SEVEX6 save adapter and return the processed file. Each customer needs a separate Windows user/session and workspace.
 4. **Phone:** download the processed copy, verify its hash and present a review/backup/confirmation step.
-5. **Xbox cloud transfer:** separate integration. It must use a supported, user-authorized Xbox app workflow, a dedicated customer session, explicit confirmation before replacement, and read-back verification.
+5. **Xbox cloud transfer:** the bridge now has an explicit `cloud-send-back` request, a Windows-worker queue, and a result endpoint. The worker currently fails closed because the Save Garage native Xbox broker/controller is not yet wired into the worker runtime. No cloud write is performed by this protocol alone. A real adapter must use the upstream Windows Xbox-app broker in a dedicated customer session, make a pre-upload backup, require explicit confirmation before replacement, and verify cloud read-back.
 6. **Xbox console:** receives the updated save through the platform's normal cloud synchronization.
 
 ## Non-negotiable safeguards
@@ -20,4 +20,4 @@ SEVEX6 is its own product. The phone is the user's primary interface; the Window
 - Keep cloud transfer marked unavailable until a real retail-console round-trip is demonstrated.
 
 ## Current implementation boundary
-`bridge/` implements a first single-token transport prototype and per-job file isolation. `worker/` implements the worker protocol and refuses to process saves until a real adapter is configured. The bridge is not deployed, the worker is not provisioned, the save adapter is not complete, and Xbox cloud transfer is not implemented. This is infrastructure groundwork, not a completed phone-to-Xbox workflow.
+`bridge/` implements a first single-token transport prototype, per-job file isolation, and a gated send-back request/result protocol. `worker/` verifies input hashes and fails closed for cloud send-back until the native Save Garage Xbox broker/controller is integrated. The bridge is not deployed, the worker is not provisioned, and no retail Xbox cloud round-trip has been demonstrated. This is not a completed phone-to-Xbox workflow.
