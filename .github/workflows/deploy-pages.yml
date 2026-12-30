@@ -43,6 +43,7 @@ jobs:
           python tests/test_xboxsave.py
           python tests/test_xbox_cloud.py
           python tests/test_webedit_168.py
+          python tests/test_mobile_engine.py
       - name: Stage the web app (keep source archives out of the public site)
         run: |
           set -euo pipefail
