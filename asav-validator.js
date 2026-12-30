@@ -188,46 +188,51 @@
           : "Percentuale di completamento fuori intervallo o non valida.");
     }
 
-    const end = header.logicalEnd;
-    const minEnd = HEADER_SIZE + 16 + TAG_SIZE;
-    const hasValidEnd = end >= minEnd && ((end - HEADER_SIZE - TAG_SIZE) % 16 === 0);
-    add("logical_end_alignment", hasValidEnd ? "pass" : "fail",
-      hasValidEnd
-        ? "Fine logica compatibile con blocchi cifrati allineati a 16 byte e trailer da 32 byte."
-        : "Fine logica non valida o lunghezza cifrata non allineata a 16 byte.");
+    if (isStory) {
+      const end = header.logicalEnd;
+      const minEnd = HEADER_SIZE + 16 + TAG_SIZE;
+      const hasValidEnd = end >= minEnd && ((end - HEADER_SIZE - TAG_SIZE) % 16 === 0);
+      add("logical_end_alignment", hasValidEnd ? "pass" : "fail",
+        hasValidEnd
+          ? "Fine logica compatibile con blocchi cifrati allineati a 16 byte e trailer da 32 byte."
+          : "Fine logica non valida o lunghezza cifrata non allineata a 16 byte.");
 
-    const endInBounds = end <= declaredFileSize;
-    add("file_bounds", endInBounds ? "pass" : "fail",
-      endInBounds
-        ? "La fine logica dichiarata rientra nella dimensione del file."
-        : "Il file è più corto della fine logica dichiarata nell'header.");
+      const endInBounds = end <= declaredFileSize;
+      add("file_bounds", endInBounds ? "pass" : "fail",
+        endInBounds
+          ? "La fine logica dichiarata rientra nella dimensione del file."
+          : "Il file è più corto della fine logica dichiarata nell'header.");
 
-    const clearRangeValid = header.clearEnd > HEADER_SIZE &&
-      hasValidEnd && header.clearEnd <= end - TAG_SIZE;
-    add("compressed_range", clearRangeValid ? "pass" : "fail",
-      clearRangeValid
-        ? "Fine del blocco compresso entro l'area dati."
-        : "Lunghezza dichiarata del blocco compresso non valida.");
+      const clearRangeValid = header.clearEnd > HEADER_SIZE &&
+        hasValidEnd && header.clearEnd <= end - TAG_SIZE;
+      add("compressed_range", clearRangeValid ? "pass" : "fail",
+        clearRangeValid
+          ? "Fine del blocco compresso entro l'area dati."
+          : "Lunghezza dichiarata del blocco compresso non valida.");
 
-    if (clearRangeValid && hasValidEnd) {
-      const padding = end - TAG_SIZE - header.clearEnd;
-      add("padding", padding >= 1 && padding <= 16 ? "pass" : "fail",
-        padding >= 1 && padding <= 16
-          ? "Padding compatibile con PKCS#7 (" + padding + " byte)."
-          : "Padding dichiarato fuori dall'intervallo PKCS#7 (1–16 byte).");
-    }
+      if (clearRangeValid && hasValidEnd) {
+        const padding = end - TAG_SIZE - header.clearEnd;
+        add("padding", padding >= 1 && padding <= 16 ? "pass" : "fail",
+          padding >= 1 && padding <= 16
+            ? "Padding compatibile con PKCS#7 (" + padding + " byte)."
+            : "Padding dichiarato fuori dall'intervallo PKCS#7 (1–16 byte).");
+      }
 
-    const decodedLength = header.decodedEnd - HEADER_SIZE;
-    const decodedRangeValid = header.decodedEnd > HEADER_SIZE &&
-      decodedLength <= MAX_JSAV_SIZE;
-    add("decoded_length", decodedRangeValid ? "pass" : "fail",
-      decodedRangeValid
-        ? "Dimensione JSAV dichiarata entro il limite tecnico di 64 MiB."
-        : "Dimensione JSAV dichiarata non valida o superiore a 64 MiB.");
+      const decodedLength = header.decodedEnd - HEADER_SIZE;
+      const decodedRangeValid = header.decodedEnd > HEADER_SIZE &&
+        decodedLength <= MAX_JSAV_SIZE;
+      add("decoded_length", decodedRangeValid ? "pass" : "fail",
+        decodedRangeValid
+          ? "Dimensione JSAV dichiarata entro il limite tecnico di 64 MiB."
+          : "Dimensione JSAV dichiarata non valida o superiore a 64 MiB.");
 
-    if (endInBounds && end < declaredFileSize) {
-      add("trailing_bytes", "warning",
-        (declaredFileSize - end) + " byte seguono la fine logica; possono essere padding residuo di un file PS5 fisso.");
+      if (endInBounds && end < declaredFileSize) {
+        add("trailing_bytes", "warning",
+          (declaredFileSize - end) + " byte seguono la fine logica; possono essere padding residuo di un file PS5 fisso.");
+      }
+    } else {
+      add("story_container_validation", "warning",
+        "La validazione del corpo è limitata al profilo story-save; per questo tipo vengono riportati solo i metadati dell'header.");
     }
 
     const failures = checks.filter(function (item) { return item.status === "fail"; }).length;
@@ -244,7 +249,8 @@
         : (warnings ? "Controlli strutturali superati con avvertenze." : "Controlli strutturali superati."),
       header: header,
       computedChecksum: computedChecksum,
-      encryptedPayload: true,
+      encryptedPayload: (header.flags & 0x80) !== 0,
+      integrityTrailerDeclared: (header.flags & 0x100) !== 0,
       bodyDecrypted: false,
       integrityTrailerVerified: false,
       checks: checks
