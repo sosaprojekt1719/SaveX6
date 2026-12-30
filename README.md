@@ -1,6 +1,6 @@
 # SEVEX6 — Advanced Save Studio
 
-Build 0.3 · iPhone-first PWA prototype.
+Build 0.5 · iPhone-first PWA prototype.
 
 ## Project direction
 SEVEX6 is an independent, modular save-analysis workspace. Game-specific compatibility profiles will be developed separately and marked as unverified until their file formats and workflows have been tested.
@@ -9,6 +9,8 @@ SEVEX6 is an independent, modular save-analysis workspace. Game-specific compati
 - Mobile-first dashboard and module navigation.
 - Garage, Character, Weapons, Money, World and Progress editor interface shells.
 - Local file inspection with file size, declared MIME type, first 16 bytes and full SHA-256 fingerprint.
+- Read-only ASAV header detection: platform/version, save kind, slot, title, completion percentage, timestamp, declared lengths and header checksum.
+- Preliminary detection of PS5 PFS image signatures. This does not decrypt the image or read its inner save.
 - Byte-for-byte backup download.
 - Comparison of two local files using size and full SHA-256 fingerprints.
 
