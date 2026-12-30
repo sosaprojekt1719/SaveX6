@@ -40,6 +40,16 @@ The Save Garage source is distributed under GPL-3.0 with additional terms record
 - Comparison of two local files using size and full SHA-256 fingerprints.
 - Node.js regression tests for the standalone ASAV validator.
 
+## Critical gap: Xbox editing without a PC
+
+The central SEVEX6 requirement — allowing a player with only a console and a phone to manage and edit their own save — is **not yet achieved**.
+
+The upstream Save Garage Xbox cloud workflow is documented as Windows-only: it signs in through the installed Xbox app and uses a PowerShell bridge to download and send saves. Its Xbox cloud API is tied to the computer running the local engine. The upstream ASAV codec is separately marked experimental and not tested on a retail Xbox by its author; its format-key material is not bundled and must be provided through the documented user-controlled flow. See the [upstream Xbox workflow](https://github.com/NotHGM/save-garage#xbox-cloud-saves-on-windows), [Xbox container module](https://github.com/NotHGM/save-garage/blob/main/engine/xboxsave.py) and [local API implementation](https://github.com/NotHGM/save-garage/blob/main/engine/app.py).
+
+The current SEVEX6 iOS project is only a WebView shell around the PWA. It does not embed or run the Save Garage Python engine, and the static PWA cannot call the upstream computer-only Xbox endpoints. Copying the upstream files into this repository therefore does not create a working phone-only Xbox editor.
+
+**Completion condition:** SEVEX6 must have a supported phone-compatible way to obtain the user's own Xbox save, a mobile-capable and isolated save-processing engine, the full editor functions, safe export/restore, and a verified round-trip on a retail Xbox. Until those steps are implemented and tested, Xbox phone-only editing must remain marked as incomplete. The project must not ask users to paste Microsoft passwords, session cookies or access tokens, nor claim to bypass console or account protections.
+
 ## Current limitations
 This is still a prototype. The Intelligence guide is an early prototype with only a small seeded example, not a complete walkthrough or autonomous AI. The mission database must be expanded and corroborated before broad recommendations can be trusted. Screenshot understanding and generative AI are not active. It does not decrypt, parse or edit the encrypted save body, verify the keyed integrity trailer, re-encrypt saves, access cloud-save services or synchronize with a console. An ASAV header passing the available structural checks does not prove that the encrypted payload is authentic or loadable by a console. The game-specific vehicle part catalogue and save writer are not connected to the GLB viewer yet. The viewer can inspect a user-provided GLB, but the upstream Save Garage repository does not include the exported game vehicle GLB asset bundle/manifest; those assets must be supplied through a compatible Save Garage asset export before game-specific parts can be previewed.
 
