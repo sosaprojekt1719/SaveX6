@@ -1,0 +1,60 @@
+name: Import full Save Garage source snapshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-save-garage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: save-garage-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout SEVEX6
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream Save Garage
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/NotHGM/save-garage.git /tmp/save-garage
+          echo "UPSTREAM_SHA=$(git -C /tmp/save-garage rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Copy the complete upstream source without overwriting existing SEVEX6 imports
+        run: |
+          set -euo pipefail
+          mkdir -p upstream/save-garage
+          rsync -a --ignore-existing --exclude='.git/' /tmp/save-garage/ upstream/save-garage/
+          cat > upstream/save-garage/UPSTREAM_SNAPSHOT.txt <<EOF
+          Repository: https://github.com/NotHGM/save-garage
+          Branch: main
+          Commit: ${UPSTREAM_SHA}
+          Imported by: SEVEX6 source snapshot workflow
+          Existing SEVEX6 files are preserved; only missing upstream files are added.
+          See the adjacent LICENSE, NOTICE and CREDITS.md for applicable terms and attribution.
+          EOF
+          git add upstream/save-garage
+
+      - name: Commit and push snapshot
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo "Upstream snapshot already present; no commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vendor full Save Garage upstream source snapshot"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
