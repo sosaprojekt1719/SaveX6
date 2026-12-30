@@ -5,6 +5,20 @@ Build 0.9 · iPhone-first PWA, integrating the Save Garage GPL-3.0 codebase in s
 ## Project direction
 SEVEX6 is an independent, modular save-analysis workspace. Game-specific compatibility profiles are developed separately and remain marked as unverified until their file formats and workflows have been tested.
 
+## Why SEVEX6 exists
+
+SEVEX6 was started to make save management and editing more approachable on mobile, while keeping the depth of a dedicated save-editing workspace. The goal is to bring the workflows people rely on in Save Garage into an independent SEVEX-branded experience that can grow across web and iOS, with a clear focus on portability, transparency and careful validation.
+
+The project is being developed in stages rather than presenting unfinished features as working tools. Reading a file, recognising a container or displaying an editor is not the same as safely changing a real game save. For that reason, platform support and write operations are only to be described as supported after the complete import, edit, export and verification path has been implemented and tested with suitable user-owned backups. Xbox is the first integration target.
+
+SEVEX6 is not intended to bypass console security, obtain account credentials or imply endorsement by a game publisher or platform holder. It is an independent project built to give users a clearer, more accessible workspace for managing their own save files.
+
+## Credits and acknowledgements
+
+SEVEX6 builds on the work of **NotHGM and the Save Garage contributors**, and incorporates or adapts components and research from other open-source projects. The complete upstream attribution, contributor list, component-by-component provenance and applicable licences are preserved in [CREDITS.md](CREDITS.md), alongside the upstream licence and notices. This includes, among others, gta6-save-editor, GarlicTransfer, gta6-ps5-to-victory, SaveRift, Neon Tide, GTAVIMap, gta6-hash-database and contributors to the Save Garage forks.
+
+The Save Garage source is distributed under GPL-3.0 with additional terms recorded in [NOTICE](NOTICE). Third-party components retain their own licences and notices. Please consult those files before redistributing or reusing code.
+
 ## Included
 - Mobile-first dashboard and module navigation.
 - Garage, Character, Weapons, Money, World and Progress editor interface shells.
